@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopBoard: the job board for your crew</title>
+<meta name="description" content="Schedule, time cards, safety paperwork and crew chat in one app every guy on the crew can use. Join the ShopBoard waitlist.">
+<meta property="og:title" content="ShopBoard: the job board for your crew">
+<meta property="og:description" content="Schedule, time cards, safety paperwork and crew chat for contractors. Join the waitlist.">
+<meta property="og:url" content="https://shopboardhq.com/">
+<meta name="theme-color" content="#2B2F33">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F6F2;color:#14171A}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.dark{background:#2B2F33;color:#fff}
+.disp{font-family:Saira,'Arial Black',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.01em;margin:0}
+.lime{color:#C8F031}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#C8F031}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer}
+.btn-lime{background:#C8F031;color:#14171A}
+.btn-ghost{color:#fff;border:2px solid #4A5056}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #C8F031;outline-offset:2px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-weight:600;font-size:15px}
+nav a{text-decoration:none;color:#fff}
+nav .btn{font-size:15px;min-height:44px;padding:10px 16px}
+.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:48px;padding-bottom:88px}
+.hero-copy{flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.hero h1{font-size:clamp(40px,6vw,78px)}
+.slogan{font-family:Saira,sans-serif;font-style:italic;font-weight:800;font-size:13px;letter-spacing:.3em;color:#C9CCC2}
+.hero p{margin:0;font-size:19px;line-height:1.55;color:#E2E4DC;max-width:560px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.phone-wrap{flex:1 1 340px;min-width:0;display:flex;justify-content:center}
+.phone{width:320px;max-width:100%;background:#14171A;border-radius:40px;padding:14px}
+.screen{background:#F6F6F2;color:#14171A;border-radius:28px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.mini{background:#fff;border:1px solid #E3E3DC;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.meta{font-size:12px;font-weight:600;color:#5A5F55;text-transform:uppercase;letter-spacing:.08em}
+.pill{background:#C8F031;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.muted{font-size:13px;color:#5A5F55}
+section{padding-top:72px;padding-bottom:24px}
+.intro{max-width:720px;display:flex;flex-direction:column;gap:12px;margin-bottom:36px}
+.intro p,.join-copy p{margin:0;font-size:18px;line-height:1.55;color:#3E423A}
+h2.disp{font-size:clamp(32px,4vw,44px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:#fff;border:1px solid #E3E3DC;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:19px}
+.card p{margin:0;font-size:15px;line-height:1.55;color:#3E423A}
+.bar{width:44px;height:8px;border-radius:4px;background:#C8F031}
+.built{border-radius:24px;padding:44px;display:flex;flex-wrap:wrap;gap:32px;align-items:center}
+.built-copy{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.built-copy p{margin:0;font-size:17px;line-height:1.6;color:#E2E4DC}
+.tiles{flex:1 1 280px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:#3A3F44;border-radius:14px;padding:18px}
+.tile .disp{font-size:22px;color:#C8F031}
+.tile div+div{font-size:14px;color:#E2E4DC;margin-top:6px}
+.join{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.join-copy{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.formbox{flex:1 1 460px;min-width:0;background:#fff;border:1px solid #E3E3DC;border-radius:20px;padding:28px}
+form{display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+input,select{font:inherit;min-height:48px;padding:0 14px;border:1px solid #8E9388;border-radius:10px;font-size:16px;background:#fff;color:#14171A}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{color:#C42A1E;font-size:14px;font-weight:600;min-height:1em}
+.done{display:none;flex-direction:column;gap:10px}
+.check{width:56px;height:56px;border-radius:16px;background:#C8F031;display:flex;align-items:center;justify-content:center}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:28px;padding-bottom:28px;font-size:14px;color:#C9CCC2}
+@media (max-width:520px){.two{grid-template-columns:1fr}.built{padding:28px}.formbox{padding:20px}}
+</style>
+</head>
+<body>
+<header class="dark"><div class="wrap">
+  <a class="brand" href="#top" aria-label="ShopBoard home"><svg width="66" height="21" viewBox="0 0 1460 463" aria-hidden="true"><path fill="#FFFFFF" d="M260,10 L798,10 L685,112 L300,112 L247,160 L268,176 L658,176 L775,282 L775,323 L623,453 L8,453 L152,340 L565,340 L602,307 L567,275 L186,275 L90,198 L90,148 Z"/><path fill="#C8F031" fill-rule="evenodd" d="M782,112 L885,10 L1342,10 L1440,103 L1440,175 L1380,227 L1460,298 L1460,360 L1342,453 L728,453 L860,340 L860,268 L765,176 Z M957,112 L1275,112 L1310,143 L1275,176 L957,176 Z M957,273 L1283,273 L1317,307 L1283,340 L957,340 Z"/></svg><span class="disp" style="font-size:24px">Shop<span class="lime">Board</span></span></a>
+  <nav><a href="#features">Features</a><a href="#built">Who built it</a><a href="#faq">FAQ</a><a class="btn btn-lime" href="#join">Join the waitlist</a></nav>
+</div></header>
+<main>
+<div class="dark" id="top"><div class="wrap hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Crew app for contractors · Now taking a waitlist</div>
+    <h1 class="disp">The job board <span class="lime">for your crew.</span></h1>
+    <div class="slogan">THINK. PLAN. <span class="lime">GET IT DONE.</span></div>
+    <p>Schedule, time cards, safety paperwork and crew chat in one app every guy on the crew can use. On any phone, in English or Spanish.</p>
+    <div class="ctas"><a class="btn btn-lime" href="#join">Get early access</a><a class="btn btn-ghost" href="#features">See what it does</a></div>
+  </div>
+  <div class="phone-wrap" aria-hidden="true"><div class="phone"><div class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="disp" style="font-size:22px">Today</div><div class="muted">Tue · Dec 8</div></div>
+    <div class="mini"><div style="display:flex;justify-content:space-between;align-items:center"><div class="meta">6:30 AM</div><div class="pill">On site</div></div><div style="font-size:17px;font-weight:700">Pergola install</div><div class="muted">Crew of 3 · Materials on trailer</div><div style="background:#2B2F33;color:#fff;font-weight:700;font-size:15px;text-align:center;padding:12px;border-radius:10px;margin-top:4px">Clock in</div></div>
+    <div class="mini"><div class="meta">Phase 2 of 3</div><div style="font-size:17px;font-weight:700">Well site: forms and pour</div><div class="muted">JHA ✓ · Toolbox talk due Fri</div></div>
+    <div class="mini" style="font-size:13px;color:#3E423A"><div><b style="color:#14171A">Crew chat:</b> Trailer's loaded, heading out.</div></div>
+  </div></div></div>
+</div></div>
+
+<section id="features" class="wrap">
+  <div class="intro"><h2 class="disp">Everything the whiteboard did. Now in every pocket.</h2><p>Built around how crews actually work: jobs that run in phases, guys who move between sites, and paperwork the GC wants by end of day.</p></div>
+  <div class="grid"><div class="card"><div class="bar"></div><h3>Schedule by job</h3><p>Put every job on the board, assign the crew, and plan multi-week jobs in phases with gaps for other trades. Everyone sees where to be and when.</p></div><div class="card"><div class="bar"></div><h3>Time cards with location</h3><p>Crews clock in and out on their phone with a location stamp. The foreman checks, you approve, and payroll week closes clean.</p></div><div class="card"><div class="bar"></div><h3>Safety paperwork</h3><p>JHAs, toolbox talks and daily logs, switched on per job. Daily logs pull crew hours straight from time cards.</p></div><div class="card"><div class="bar"></div><h3>Crew chat</h3><p>One group chat for the whole company, inside the app. No more lost texts or personal numbers in the group.</p></div><div class="card"><div class="bar"></div><h3>Job photos</h3><p>Before, progress and completion photos on every job, from anyone on site. All kept with the job, not on someone’s phone.</p></div><div class="card"><div class="bar"></div><h3>Your crew sees only their part</h3><p>Techs see the address, start time, notes and materials. Client contacts, money and hours stay with you.</p></div></div>
+</section>
+
+<section id="built" class="wrap"><div class="built dark">
+  <div class="built-copy">
+    <div class="eyebrow">Built on a real crew</div>
+    <h2 class="disp" style="font-size:clamp(30px,3.5vw,38px)">Made by a contractor, used on live jobs.</h2>
+    <p>ShopBoard started as the app for my own crew in Southern Arizona: residential builds, commercial subs and government jobs. It runs our schedule and keeps our crew on the same page today. Now we're opening it up to other contractors.</p>
+    <div style="font-size:15px;color:#C9CCC2">Ben Garcia, founder · licensed Arizona contractor</div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="disp">EN / ES</div><div>Whole app switches language</div></div>
+    <div class="tile"><div class="disp">Any phone</div><div>iPhone, Android or a shop tablet</div></div>
+    <div class="tile"><div class="disp">On / off</div><div>Turn on only the tools you use</div></div>
+    <div class="tile"><div class="disp">Need to know</div><div>Crews never see money or client info</div></div>
+  </div>
+</div></section>
+
+<section id="join" class="wrap join">
+  <div class="join-copy"><h2 class="disp">Get on the list.</h2><p>We're bringing contractors on in small groups. Join the waitlist and we'll reach out when there's a spot for your crew. No spam, no sales calls unless you ask.</p></div>
+  <div class="formbox">
+    <form id="wl" novalidate>
+      <label>Your name<input type="text" name="name" autocomplete="name" maxlength="120"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email" maxlength="254"></label>
+      <label>Company<input type="text" name="company" autocomplete="organization" maxlength="160"></label>
+      <div class="two">
+        <label>Crew size<select name="crew_size"><option>Just me</option><option selected>2–10</option><option>11–25</option><option>26–50</option><option>50+</option></select></label>
+        <label>Trade<select name="trade"><option>General contractor</option><option>Concrete / masonry</option><option>Framing / carpentry</option><option>Roofing</option><option>Electrical</option><option>Plumbing / HVAC</option><option>Landscape / outdoor</option><option>Other</option></select></label>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn btn-lime" type="submit" id="wl-btn">Join the waitlist</button>
+      <div class="err" id="wl-err" role="alert"></div>
+      <div class="muted">We only use your info to contact you about ShopBoard.</div>
+    </form>
+    <div class="done" id="wl-done" role="status">
+      <div class="check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#14171A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12 10 17 19 7"/></svg></div>
+      <h3 class="disp" style="font-size:28px">You're on the list.</h3>
+      <p style="margin:0;font-size:16px;line-height:1.55;color:#3E423A" id="wl-msg">Thanks. We'll email you when ShopBoard is ready for your crew.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="wrap" style="padding-bottom:88px">
+  <h2 class="disp" style="font-size:clamp(30px,3.5vw,38px);margin-bottom:20px">Questions</h2>
+  <div class="grid"><div class="card"><h3>When can I start using it?</h3><p>We’re bringing contractors on in small groups. Join the waitlist and we’ll contact you as spots open.</p></div><div class="card"><h3>How much will it cost?</h3><p>Pricing will be announced before launch. Everyone on the waitlist hears first.</p></div><div class="card"><h3>Do my guys need to download anything?</h3><p>No app store needed. ShopBoard runs on any phone’s browser and can be added to the home screen like an app.</p></div><div class="card"><h3>Does it work in Spanish?</h3><p>Yes. Every person picks English or Spanish, and the whole app switches.</p></div></div>
+</section>
+</main>
+<footer class="dark"><div class="wrap"><span class="disp" style="font-size:20px;color:#fff">Shop<span class="lime">Board</span></span><span>© 2026 ShopBoard · shopboardhq.com</span></div></footer>
+<script>
+(function(){
+  var URL="https://njrkcbezrrtcidpejgsg.supabase.co/rest/v1/waitlist";
+  var KEY="sb_publishable_gY8KQShsuKE8aNgqQhOMfA_on3kEKys";
+  var f=document.getElementById('wl'),btn=document.getElementById('wl-btn'),err=document.getElementById('wl-err');
+  function done(msg){f.style.display='none';var d=document.getElementById('wl-done');d.style.display='flex';if(msg)document.getElementById('wl-msg').textContent=msg;}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();err.textContent='';
+    var v=function(n){var x=(f.elements[n].value||'').trim();return x||null;};
+    if(v('website'))return done();
+    var email=v('email');
+    if(!email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.textContent='Please enter a valid email address.';f.elements.email.focus();return;}
+    btn.disabled=true;btn.textContent='Sending…';
+    fetch(URL,{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({name:v('name'),email:email,company:v('company'),crew_size:v('crew_size'),trade:v('trade')})})
+    .then(function(r){
+      if(r.ok)return done();
+      if(r.status===409)return done("You're already on the list. We'll be in touch.");
+      throw new Error(r.status);
+    }).catch(function(){err.textContent='Something went wrong. Please try again in a minute.';btn.disabled=false;btn.textContent='Join the waitlist';});
+  });
+})();
+</script>
+</body>
+</html>
