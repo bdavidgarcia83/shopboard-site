@@ -6,6 +6,7 @@ It rewrites index.html, features.html, pricing.html, faq.html and privacy.html.
 """
 
 CONTACT = "hello@shopboardhq.com"   # change here once the real address is set up
+APP = "https://app.shopboardhq.com/"   # the ShopBoard app (its first page is the sign-in)
 YEAR = "2026"
 
 S = ("M260,10 L798,10 L685,112 L300,112 L247,160 L268,176 L658,176 L775,282 L775,323 L623,453 "
@@ -62,6 +63,7 @@ def header(file):
   <nav class="nav" aria-label="Main">
     {links}
     <div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-set="en">EN</button><button type="button" data-set="es">ES</button></div>
+    <a class="signin" href="{APP}">{T("Sign in", "Iniciar sesión")}</a>
     <a class="btn btn-lime" href="index.html#join">{T("Join the waitlist", "Únete a la lista")}</a>
   </nav>
 </div></header>
@@ -79,6 +81,7 @@ def footer():
     <a href="pricing.html">{T("Pricing", "Precios")}</a>
     <a href="faq.html">{T("FAQ", "Preguntas")}</a>
     <a href="privacy.html">{T("Privacy", "Privacidad")}</a>
+    <a href="{APP}">{T("Sign in", "Iniciar sesión")}</a>
     <a href="mailto:{CONTACT}">{CONTACT}</a>
   </nav>
   <div class="fine">© {YEAR} ShopBoard · shopboardhq.com</div>
@@ -89,9 +92,19 @@ def footer():
 '''
 
 
-def card(title, text, tag=None, soon=False):
-    t = f'<span class="tag{" soon" if soon else ""}">{tag}</span>' if tag else '<div class="bar"></div>'
+def card(title, text, tag=None, soon=False, addon=False):
+    t = f'<span class="tag{" soon" if soon else ""}{" addon" if addon else ""}">{tag}</span>' if tag else '<div class="bar"></div>'
     return f'<div class="card">{t}<h3>{title}</h3><p>{text}</p></div>'
+
+
+CORE_TAG = T("Core", "Incluido")
+ADDON_TAG = T("Add-on", "Adicional")
+
+
+def module_card(title, text, bullets, tag=None):
+    t = f'<span class="tag addon">{ADDON_TAG}</span>' if tag is None else f'<span class="tag">{tag}</span>'
+    li = "".join(f"<li>{b}</li>" for b in bullets)
+    return f'<div class="card">{t}<h3>{title}</h3><p>{text}</p><ul>{li}</ul></div>'
 
 
 PHONE = f'''<div class="phone-wrap" aria-hidden="true"><div class="phone"><div class="screen">
@@ -108,34 +121,35 @@ def home():
     feats = [
         (T("Schedule and the Board", "Calendario y el Tablero"),
          T("Every job on the board, crews assigned, multi-week jobs planned in phases. Everyone sees where to be and when.",
-           "Todos los trabajos en el tablero, cuadrillas asignadas y trabajos largos planeados por fases. Todos saben dónde y cuándo.")),
+           "Todos los trabajos en el tablero, cuadrillas asignadas y trabajos largos planeados por fases. Todos saben dónde y cuándo."), False),
         (T("Time cards with location", "Tarjetas de tiempo con ubicación"),
          T("Clock in and out on the phone with a location stamp. The foreman checks, you approve, payroll closes clean.",
-           "Marcan entrada y salida en el teléfono con la ubicación. El mayordomo revisa, tú apruebas y la nómina cierra sin problemas.")),
-        (T("Safety paperwork and SDS", "Seguridad y hojas SDS"),
-         T("JHAs, toolbox talks and daily logs switched on per job, plus an SDS library with truck kits and QR stickers.",
-           "JHA, charlas de seguridad y bitácoras diarias por trabajo, más una biblioteca de SDS con kits por camioneta y etiquetas QR.")),
+           "Marcan entrada y salida en el teléfono con la ubicación. El mayordomo revisa, tú apruebas y la nómina cierra sin problemas."), False),
         (T("Chat and announcements", "Chat y anuncios"),
-         T("One company chat inside the app, announcements that show who has seen them, and a suggestion box.",
-           "Un chat de la empresa dentro de la app, anuncios que muestran quién los vio y un buzón de sugerencias.")),
-        (T("Equipment and repairs", "Equipo y reparaciones"),
-         T("Know what you own, where it is and what shape it's in. Check-outs, miles and hours, service due and repairs with approval limits.",
-           "Sabe qué tienes, dónde está y en qué condición. Préstamos, millas y horas, servicio pendiente y reparaciones con límites de aprobación.")),
-        (T("Roles and permissions", "Roles y permisos"),
-         T("Owner, Admin, Office, Foreman, Crew lead and Tech, plus extras per person. Techs never see prices or client contacts.",
-           "Dueño, Admin, Oficina, Mayordomo, Líder de cuadrilla y Técnico, más permisos por persona. Los técnicos nunca ven precios ni contactos de clientes.")),
+         T("Company and job chats inside the app, announcements with a \"Got it\" from each person, and a suggestion box.",
+           "Chat de la empresa y de cada trabajo dentro de la app, anuncios con el \"Enterado\" de cada persona y un buzón de sugerencias."), False),
+        (T("Safety & Compliance", "Seguridad y cumplimiento"),
+         T("JHAs, toolbox talks and daily logs per job, your safety manual, incident and close-call reports, and an SDS library with QR stickers.",
+           "JHA, charlas de seguridad y bitácoras diarias por trabajo, tu manual de seguridad, reportes de incidentes y casi-accidentes, y una biblioteca SDS con etiquetas QR."), True),
+        (T("Equipment Management", "Manejo de equipo"),
+         T("Know what you own, where it is and what shape it's in. Check-outs, pre-use inspections, service due and repairs with approval limits.",
+           "Sabe qué tienes, dónde está y en qué condición. Préstamos, inspecciones antes de usar, servicio pendiente y reparaciones con límites de aprobación."), True),
+        (T("Quality Control", "Control de calidad"),
+         T("Checklists by phase with photos and sign-offs, punch lists, inspections, callbacks and a QC report for the customer.",
+           "Listas por fase con fotos y firmas, listas de pendientes, inspecciones, regresos a garantía y un reporte de calidad para el cliente."), True),
     ]
-    cards = "".join(card(t, x) for t, x in feats)
+    cards = "".join(card(t, x, ADDON_TAG if a else CORE_TAG, addon=a) for t, x, a in feats)
     return head(f, "ShopBoard: the job board for your crew", "ShopBoard: el tablero de trabajo para tu cuadrilla",
-                "Schedule, time cards, safety paperwork, equipment and crew chat in one app for contractors. In English and Spanish. Join the waitlist.") + header(f) + f'''<main>
+                "Schedule, time cards, crew chat and leads for contractors, plus safety, equipment and quality control add-ons. In English and Spanish.") + header(f) + f'''<main>
 <div class="dark"><div class="wrap hero">
   <div class="hero-copy">
     <div class="eyebrow">{T("Crew app for contractors · Now taking a waitlist", "App para contratistas · Lista de espera abierta")}</div>
     <h1 class="disp">{T('The job board <span class="lime">for your crew.</span>', 'El tablero de trabajo <span class="lime">para tu cuadrilla.</span>')}</h1>
     <div class="slogan">{T('THINK. PLAN. <span class="lime">GET IT DONE.</span>', 'PIENSA. PLANEA. <span class="lime">HAZLO.</span>')}</div>
-    <p class="lead">{T("Schedule, time cards, safety paperwork, equipment and crew chat in one app every guy on the crew can use. On any phone, in English or Spanish.",
-                       "Calendario, tarjetas de tiempo, papeles de seguridad, equipo y chat en una sola app que todos en la cuadrilla pueden usar. En cualquier teléfono, en inglés o español.")}</p>
+    <p class="lead">{T("Schedule, time cards, crew chat and leads in one app every guy on the crew can use. Add safety, equipment, quality control and more when you need them. On any phone, in English or Spanish.",
+                       "Calendario, tarjetas de tiempo, chat y prospectos en una sola app que todos en la cuadrilla pueden usar. Agrega seguridad, equipo, control de calidad y más cuando los necesites. En cualquier teléfono, en inglés o español.")}</p>
     <div class="ctas"><a class="btn btn-lime" href="#join">{T("Join the waitlist", "Únete a la lista")}</a><a class="btn btn-ghost" href="features.html">{T("See all features", "Ver todas las funciones")}</a></div>
+    <p class="hero-signin">{T(f'Already on ShopBoard? <a href="{APP}">Sign in</a>', f'¿Ya usas ShopBoard? <a href="{APP}">Inicia sesión</a>')}</p>
   </div>
   {PHONE}
 </div></div>
@@ -152,15 +166,15 @@ def home():
   <div class="story-copy">
     <div class="eyebrow">{T("Built on a real crew", "Hecha con una cuadrilla de verdad")}</div>
     <h2 class="disp" style="font-size:clamp(28px,3.5vw,38px)">{T("ICON Services runs on ShopBoard.", "ICON Services trabaja con ShopBoard.")}</h2>
-    <p>{T("ShopBoard started as the app for my own company, ICON Services, in Southern Arizona: residential builds, commercial subcontracts and government jobs. It runs our schedule, time cards, safety paperwork and equipment today. Every new feature goes live on our crew first.",
-           "ShopBoard empezó como la app de mi propia empresa, ICON Services, en el sur de Arizona: construcción residencial, subcontratos comerciales y trabajos de gobierno. Hoy maneja nuestro calendario, tarjetas de tiempo, papeles de seguridad y equipo. Cada función nueva se prueba primero con nuestra cuadrilla.")}</p>
+    <p>{T("ShopBoard started as the app for my own company, ICON Services, in Southern Arizona: residential builds, commercial subcontracts and government jobs. It runs our schedule, time cards, safety paperwork, equipment and quality control today. Every new feature goes live on our crew first.",
+           "ShopBoard empezó como la app de mi propia empresa, ICON Services, en el sur de Arizona: construcción residencial, subcontratos comerciales y trabajos de gobierno. Hoy maneja nuestro calendario, tarjetas de tiempo, papeles de seguridad, equipo y control de calidad. Cada función nueva se prueba primero con nuestra cuadrilla.")}</p>
     <div style="font-size:15px;color:#C9CCC2">{T("Ben Garcia, founder · licensed Arizona contractor", "Ben Garcia, fundador · contratista con licencia en Arizona")}</div>
     <div class="logo-card"><img src="assets/icon-services-logo.png" width="164" height="144" alt="ICON Services and Development logo"></div>
   </div>
   <div class="tiles">
     <div class="tile"><div class="disp">EN / ES</div><p>{T("Each person picks English or Spanish", "Cada persona elige inglés o español")}</p></div>
     <div class="tile"><div class="disp">{T("Any phone", "Cualquier teléfono")}</div><p>{T("iPhone, Android or a shop tablet", "iPhone, Android o una tableta en el taller")}</p></div>
-    <div class="tile"><div class="disp">{T("On / off", "A tu medida")}</div><p>{T("Turn on only the tools you use", "Activa solo lo que usas")}</p></div>
+    <div class="tile"><div class="disp">{T("Core + add-ons", "Básico + adicionales")}</div><p>{T("Pay only for the tools you use", "Paga solo por lo que usas")}</p></div>
     <div class="tile"><div class="disp">{T("Need to know", "Lo necesario")}</div><p>{T("Techs never see prices or client contacts", "Los técnicos nunca ven precios ni contactos")}</p></div>
   </div>
 </div></section>
@@ -170,7 +184,7 @@ def home():
     <div style="display:flex;flex-direction:column;gap:8px">
       <div class="eyebrow on-light">{T("Pricing", "Precios")}</div>
       <div class="price">$49<small>{T("/mo", "/mes")}</small></div>
-      <div style="font-size:16px;color:#3E423A">{T("Starting price, for crews up to 10 people. 30-day free trial.", "Precio inicial, para cuadrillas de hasta 10 personas. 30 días de prueba gratis.")}</div>
+      <div style="font-size:16px;color:#3E423A">{T("Core app, starting price for crews up to 10 people. 30-day free trial with every add-on.", "App básica, precio inicial para cuadrillas de hasta 10 personas. 30 días de prueba gratis con todos los adicionales.")}</div>
     </div>
     <a class="btn btn-dark" href="pricing.html">{T("See pricing", "Ver precios")}</a>
   </div>
@@ -224,101 +238,118 @@ def features():
          T("Put every job on the calendar and assign the crew on the Board. Multi-week jobs run in phases with gaps for other trades. Everyone gets an alert when they're assigned or a day changes.",
            "Pon cada trabajo en el calendario y asigna la cuadrilla en el Tablero. Los trabajos largos van por fases, con espacios para otros oficios. Todos reciben un aviso cuando los asignan o cambia un día.")),
         (T("Time cards", "Tarjetas de tiempo"),
-         T("Clock in and out on the phone, with a location stamp both times. Time for estimating or errands too. The foreman checks, the office approves, and you download the week for payroll.",
-           "Marcan entrada y salida en el teléfono, con la ubicación las dos veces. También tiempo para cotizar o mandados. El mayordomo revisa, la oficina aprueba y descargas la semana para la nómina.")),
+         T("Clock in and out on the phone, with a location stamp at clock-in and clock-out only (no tracking in between). A reminder if someone hasn't clocked in, a flag when they clock in far from the job. The foreman checks, the office approves, and you download the week for payroll.",
+           "Marcan entrada y salida en el teléfono, con la ubicación solo al marcar entrada y salida (sin rastreo entre medio). Un recordatorio si alguien no ha marcado y una alerta si marca lejos del trabajo. El mayordomo revisa, la oficina aprueba y descargas la semana para la nómina.")),
         (T("Time off", "Tiempo libre"),
-         T("The crew asks for time off in the app. A foreman can recommend it, and the office or owner approves or denies it.",
-           "La cuadrilla pide tiempo libre en la app. El mayordomo puede recomendarlo y la oficina o el dueño lo aprueba o lo niega.")),
-        (T("Safety paperwork", "Papeles de seguridad"),
-         T("JHAs, toolbox talks and daily logs, switched on job by job, so government and commercial jobs get them and residential jobs don't have to. Signed on the phone or the foreman's tablet, with reminders when they're due.",
-           "JHA, charlas de seguridad y bitácoras diarias, activadas trabajo por trabajo: los de gobierno y comerciales las llevan y los residenciales no tienen que. Se firman en el teléfono o en la tableta del mayordomo, con recordatorios.")),
-        (T("Safety manual and Essentials", "Manual de seguridad y lo esencial"),
-         T("Your safety manual and the short must-knows in the app, with each person's \"I've read this\" on record.",
-           "Tu manual de seguridad y lo esencial en la app, con el \"Ya lo leí\" de cada persona registrado.")),
-        (T("SDS library and truck kits", "Biblioteca SDS y kits por camioneta"),
-         T("Safety data sheets for every product, a kit for each truck and trailer, and QR stickers that open the right sheets. Anyone can report a missing sheet.",
-           "Hojas de seguridad de cada producto, un kit para cada camioneta y remolque, y etiquetas QR que abren las hojas correctas. Cualquiera puede reportar una hoja que falta.")),
+         T("The crew asks for time off in the app. A foreman can recommend it, and the office or owner approves or denies it. It shows on the schedule.",
+           "La cuadrilla pide tiempo libre en la app. El mayordomo puede recomendarlo y la oficina o el dueño lo aprueba o lo niega. Aparece en el calendario.")),
         (T("Chat, announcements and suggestions", "Chat, anuncios y sugerencias"),
-         T("A company chat and job chats inside the app, so personal numbers stay out of group texts. Announcements show who has seen them. A suggestion box takes ideas, signed or anonymous.",
-           "Chat de la empresa y de cada trabajo dentro de la app, sin números personales en grupos de texto. Los anuncios muestran quién los vio. Un buzón recibe ideas, con nombre o anónimas.")),
-        (T("Job photos", "Fotos de trabajo"),
-         T("Before, progress and completion photos on every job, from anyone on site, kept with the job instead of on someone's phone.",
-           "Fotos de antes, avance y terminado en cada trabajo, de cualquiera en la obra, guardadas con el trabajo y no en el teléfono de alguien.")),
+         T("A company chat and job chats inside the app, so personal numbers stay out of group texts. Announcements get a \"Got it\" from each person, and you see who hasn't. A suggestion box takes ideas, signed or anonymous.",
+           "Chat de la empresa y de cada trabajo dentro de la app, sin números personales en grupos de texto. Cada persona marca \"Enterado\" en los anuncios y ves quién falta. Un buzón recibe ideas, con nombre o anónimas.")),
+        (T("Leads", "Prospectos"),
+         T("Write down every call: name, phone, email, address, the work they want and where they heard of you. Mark it won and turn it into a job in one tap.",
+           "Anota cada llamada: nombre, teléfono, correo, dirección, el trabajo que quieren y cómo te conocieron. Márcalo como ganado y conviértelo en trabajo con un toque.")),
         (T("Roles and permissions", "Roles y permisos"),
-         T("Six roles: Owner, Admin, Office, Foreman, Crew lead and Tech. Add or remove single permissions for any person. Techs never see prices or client contacts; foremen and office see job money.",
-           "Seis roles: Dueño, Admin, Oficina, Mayordomo, Líder de cuadrilla y Técnico. Agrega o quita permisos a cualquier persona. Los técnicos nunca ven precios ni contactos de clientes; mayordomos y oficina sí ven el dinero del trabajo.")),
+         T("Six roles: Owner, Admin, Office, Foreman, Crew lead and Tech. Add or remove single permissions for any person. Techs never see prices or client contacts, and you decide who else sees job money.",
+           "Seis roles: Dueño, Admin, Oficina, Mayordomo, Líder de cuadrilla y Técnico. Agrega o quita permisos a cualquier persona. Los técnicos nunca ven precios ni contactos de clientes, y tú decides quién más ve el dinero del trabajo.")),
+        (T("Your name, logo and colors", "Tu nombre, logo y colores"),
+         T("The app shows your company's name and logo, in your colors, with a small \"Powered by ShopBoard\".",
+           "La app muestra el nombre y logo de tu empresa, con tus colores, y un pequeño \"Powered by ShopBoard\".")),
         (T("English and Spanish", "Inglés y español"),
          T("Every screen and alert in both languages. Each person picks their own.",
            "Cada pantalla y aviso en los dos idiomas. Cada persona elige el suyo.")),
         (T("Any phone, no app store", "Cualquier teléfono, sin tienda de apps"),
          T("Works in the phone's browser and adds to the home screen like an app, with push alerts. Works on a shop or truck tablet too.",
            "Funciona en el navegador del teléfono y se agrega a la pantalla de inicio como una app, con avisos. También en una tableta del taller o la camioneta.")),
-        (T("Turn tools on or off", "Activa o apaga funciones"),
-         T("Only use what you need. Switching something off hides it and keeps its records.",
-           "Usa solo lo que necesitas. Apagar algo lo oculta y guarda su información.")),
     ]
-    equip = [
-        T("Equipment and vehicles list with status: OK, needs repair, out of service", "Lista de equipo y vehículos con su estado: bien, necesita reparación, fuera de servicio"),
-        T("Check out to a person, truck or job, with full history", "Préstamo a una persona, camioneta o trabajo, con todo el historial"),
-        T("Miles and hours readings, with a Friday reminder and service due alerts", "Millas y horas, con recordatorio los viernes y avisos de servicio"),
-        T("Problem reports with photos, volunteer repairs and approval limits per person", "Reportes de fallas con fotos, reparaciones voluntarias y límites de aprobación por persona"),
-        T("Small tools by shop or truck, with requests for new ones", "Herramienta menor por taller o camioneta, con pedidos de herramienta nueva"),
-        T("Registration and insurance on the phone, even with no signal, and QR stickers on every item", "Registro y seguro en el teléfono, aun sin señal, y etiquetas QR en cada equipo"),
+    modules = [
+        (T("Leads & CRM", "Prospectos y clientes (CRM)"),
+         T("For when the phone keeps ringing: follow every lead from the first call to a signed job.", "Para cuando el teléfono no para: sigue cada prospecto desde la primera llamada hasta el trabajo firmado."),
+         [T("Pipeline: new, site visit, estimating, bid sent, won or lost", "Etapas: nuevo, visita, cotizando, cotización enviada, ganado o perdido"),
+          T("Site meetings on the schedule, with reminders", "Citas en sitio en el calendario, con recordatorios"),
+          T("Files and photos per lead, and a Leads chat channel", "Archivos y fotos por prospecto, y un canal de chat de prospectos"),
+          T("Time spent on each lead, from the time card", "Tiempo dedicado a cada prospecto, desde la tarjeta de tiempo"),
+          T("Customer list with contacts, history and duplicate merging", "Lista de clientes con contactos, historial y unión de duplicados")]),
+        (T("Job Photos & Files", "Fotos y archivos de trabajo"),
+         T("Proof of the work, kept with the job instead of on someone's phone.", "Prueba del trabajo, guardada con el trabajo y no en el teléfono de alguien."),
+         [T("Before, progress and completion photos from anyone on site", "Fotos de antes, avance y terminado de cualquiera en la obra"),
+          T("Videos and job documents", "Videos y documentos del trabajo"),
+          T("Saved to your own Dropbox, organized by job", "Guardados en tu propio Dropbox, ordenados por trabajo"),
+          T("Reminders when a job is missing its photos", "Recordatorios cuando a un trabajo le faltan fotos")]),
+        (T("Safety & Compliance", "Seguridad y cumplimiento"),
+         T("The paperwork GCs and agencies ask for, done on the phone.", "Los papeles que piden los contratistas generales y el gobierno, hechos en el teléfono."),
+         [T("JHAs, toolbox talks and daily logs, switched on job by job, signed on the phone or the foreman's tablet", "JHA, charlas de seguridad y bitácoras diarias, activadas trabajo por trabajo, firmadas en el teléfono o la tableta del mayordomo"),
+          T("Your safety manual and weekly Safety Essentials, with each person's sign-off and short quizzes", "Tu manual de seguridad y lo esencial de cada semana, con la firma de cada persona y preguntas cortas"),
+          T("Incident, accident and close-call reports with witnesses, photos and fixes", "Reportes de incidentes, accidentes y casi-accidentes con testigos, fotos y correcciones"),
+          T("SDS library, a kit for each truck and trailer, and QR stickers anyone can scan", "Biblioteca SDS, un kit para cada camioneta y remolque, y etiquetas QR que cualquiera puede escanear")]),
+        (T("Equipment Management", "Manejo de equipo"),
+         T("Know what you own, where it is and what shape it's in.", "Sabe qué tienes, dónde está y en qué condición."),
+         [T("Equipment and vehicles with status: OK, needs repair, out of service", "Equipo y vehículos con su estado: bien, necesita reparación, fuera de servicio"),
+          T("Check out to a person, truck or job, with full history", "Préstamo a una persona, camioneta o trabajo, con todo el historial"),
+          T("Pre-use inspections, miles and hours readings, service due alerts", "Inspecciones antes de usar, millas y horas, avisos de servicio"),
+          T("Problem reports with photos and repairs with approval limits per person", "Reportes de fallas con fotos y reparaciones con límites de aprobación por persona"),
+          T("Small tools by shop or truck; papers on the phone even with no signal", "Herramienta menor por taller o camioneta; papeles en el teléfono aun sin señal")]),
+        (T("Quality Control", "Control de calidad"),
+         T("Catch problems before the customer does.", "Encuentra los problemas antes que el cliente."),
+         [T("Checklists by job type and phase, checked with photos and signed off", "Listas por tipo de trabajo y fase, revisadas con fotos y firmadas"),
+          T("Punch lists, deficiencies and rework, verified by the foreman", "Listas de pendientes, deficiencias y retrabajos, verificados por el mayordomo"),
+          T("Outside inspections and warranty callbacks", "Inspecciones externas y regresos por garantía"),
+          T("Scorecards (hours vs estimate) and a QC report PDF", "Calificaciones (horas contra lo estimado) y un reporte de calidad en PDF"),
+          T("Starter checklists for common trades", "Listas iniciales para los oficios más comunes")]),
+        (T("Advanced Language & Translation", "Idiomas y traducción avanzada"),
+         T("Everyone reads in their own language.", "Cada quien lee en su propio idioma."),
+         [T("Chat messages, job scope, incident reports and QC notes translated automatically between English and Spanish", "Mensajes del chat, alcance del trabajo, reportes de incidentes y notas de calidad traducidos automáticamente entre inglés y español"),
+          T("The original is always one tap away", "El original siempre a un toque"),
+          T("A monthly allowance by crew size, with a usage meter", "Un límite mensual según tu cuadrilla, con medidor de uso"),
+          T("More languages being tested", "Más idiomas en pruebas")]),
     ]
     soon = [
         (T("Estimates and change orders", "Cotizaciones y órdenes de cambio"),
-         T("Sent by link, signed by the customer on their phone. A signed estimate becomes the job; work waits on unsigned change orders.",
-           "Se mandan por enlace y el cliente firma en su teléfono. La cotización firmada se vuelve el trabajo; el trabajo espera las órdenes de cambio sin firmar.")),
-        (T("QuickBooks", "QuickBooks"),
-         T("Customers, signed estimates, deposit links, job hours and purchases sent to QuickBooks.",
-           "Clientes, cotizaciones firmadas, enlaces de anticipo, horas por trabajo y compras enviados a QuickBooks.")),
+         T("Price list, estimates and change orders the customer signs on their phone, deposits and payment requests. Running on our own crew now; it joins the Sales bundle when it's released.",
+           "Lista de precios, cotizaciones y órdenes de cambio que el cliente firma en su teléfono, anticipos y solicitudes de pago. Ya lo usa nuestra cuadrilla; se suma al paquete Ventas cuando salga.")),
+        (T("Management dashboard and reports", "Panel de control y reportes"),
+         T("Today's jobs and who's clocked in, what needs your attention, the week's hours by job and person, and jobs vs estimated hours. Reports you can filter and download.",
+           "Los trabajos de hoy y quién marcó, lo que necesita tu atención, las horas de la semana por trabajo y persona, y trabajos contra horas estimadas. Reportes que puedes filtrar y descargar.")),
+        (T("Schedule conflict warnings", "Avisos de choques en el calendario"),
+         T("A warning before saving when someone is double-booked, off or unavailable. Managers can override with a reason.",
+           "Un aviso antes de guardar cuando alguien queda en dos lugares, está libre o no disponible. Los encargados pueden continuar dando una razón.")),
+        (T("Lead follow-up reminders", "Recordatorios de seguimiento"),
+         T("Set a follow-up on any lead and get reminded when it's due.", "Pon un seguimiento a cualquier prospecto y recibe un aviso cuando toque.")),
         (T("Daily reports for GCs", "Reportes diarios para contratistas generales"),
          T("The daily log as a PDF with weather, delays and photos, emailed to the GC when the foreman signs.",
            "La bitácora diaria en PDF con clima, retrasos y fotos, enviada al contratista general cuando el mayordomo firma.")),
-        (T("Punch lists", "Listas de pendientes"),
-         T("Items with photos, assigned and checked off, then signed off by the customer.",
-           "Pendientes con fotos, asignados y marcados, y al final firmados por el cliente.")),
-        (T("Chat auto-translate", "Traducción automática del chat"),
-         T("Each message shows in the reader's language, with the original one tap away.",
-           "Cada mensaje aparece en el idioma de quien lo lee, con el original a un toque.")),
-        (T("Clock-in reminder", "Recordatorio para marcar"),
-         T("An alert when someone hasn't clocked in after their start time, and flags for clock-ins far from the job.",
-           "Un aviso cuando alguien no ha marcado después de su hora, y alertas cuando marcan lejos del trabajo.")),
-        (T("Equipment inspections", "Inspecciones de equipo"),
-         T("Pre-use checklists for trucks and heavy equipment.", "Listas de revisión antes de usar camionetas y maquinaria.")),
         (T("Onboarding and training records", "Ingreso de personal y capacitaciones"),
          T("New-hire checklists, and certifications like OSHA 10 and first aid with expiry reminders.",
            "Listas para personal nuevo y certificaciones como OSHA 10 y primeros auxilios con avisos de vencimiento.")),
-        (T("Dropbox, Google Drive and SharePoint", "Dropbox, Google Drive y SharePoint"),
-         T("Copies of photos and papers saved to your own file service.", "Copias de fotos y papeles guardadas en tu propio servicio de archivos.")),
+        (T("Google Drive and SharePoint", "Google Drive y SharePoint"),
+         T("Save photos and papers to Google Drive or SharePoint, not only Dropbox.", "Guarda fotos y papeles en Google Drive o SharePoint, no solo en Dropbox.")),
         (T("Client portal", "Portal para clientes"),
          T("Customers see the photos you share, approve change orders and message you about their job.",
            "Tus clientes ven las fotos que compartes, aprueban órdenes de cambio y te escriben sobre su trabajo.")),
-        (T("Your logo on the app", "Tu logo en la app"),
-         T("Your company's name and logo, with a small \"Powered by ShopBoard\".", "El nombre y logo de tu empresa, con un pequeño \"Powered by ShopBoard\".")),
         (T("App store versions", "Versiones en las tiendas de apps"),
          T("iPhone and Android apps, alongside the browser version.", "Apps para iPhone y Android, además de la versión en el navegador.")),
     ]
-    core_cards = "".join(card(t, x) for t, x in core)
-    equip_list = "".join(f"<li>{x}</li>" for x in equip)
+    core_cards = "".join(card(t, x, CORE_TAG) for t, x in core)
+    mod_cards = "".join(module_card(t, x, b) for t, x, b in modules)
     soon_cards = "".join(card(t, x, T("Coming soon", "Próximamente"), soon=True) for t, x in soon)
     return head(f, "Features · ShopBoard", "Funciones · ShopBoard",
-                "Everything ShopBoard does for contractors today, and what's coming next.") + header(f) + f'''<main>
+                "The ShopBoard core app and add-ons for contractors, and what's coming next.") + header(f) + f'''<main>
 <div class="dark"><div class="wrap page-hero">
   <div class="eyebrow">{T("Features", "Funciones")}</div>
   <h1 class="disp">{T('Run the crew <span class="lime">from one app.</span>', 'Maneja la cuadrilla <span class="lime">desde una app.</span>')}</h1>
-  <p class="lead">{T("Everything below works today on live jobs. Further down is what we're building next.", "Todo lo de abajo ya funciona en trabajos reales. Más abajo está lo que estamos construyendo.")}</p>
+  <p class="lead">{T("The core comes with every plan. Add-ons are there when you need them. Everything above “Coming soon” works today on live jobs.", "Lo básico viene en todos los planes. Los adicionales están cuando los necesites. Todo lo que está antes de “Próximamente” ya funciona en trabajos reales.")}</p>
 </div></div>
 
 <section class="wrap">
-  <div class="intro"><div class="eyebrow on-light">{T("In every plan", "En todos los planes")}</div><h2 class="disp">{T("The core", "Lo básico")}</h2></div>
+  <div class="intro"><div class="eyebrow on-light">{T("In every plan", "En todos los planes")}</div><h2 class="disp">{T("The core", "Lo básico")}</h2>
+  <p>{T("Enough to run a crew day to day without buying anything else.", "Suficiente para manejar una cuadrilla día a día sin comprar nada más.")}</p></div>
   <div class="grid">{core_cards}</div>
 </section>
 
 <section class="wrap">
-  <div class="intro"><div class="eyebrow on-light">{T("Add-on", "Adicional")}</div><h2 class="disp">{T("Equipment and repairs", "Equipo y reparaciones")}</h2>
-  <p>{T("Know what you own, where it is, what shape it's in, and get repairs done quickly with clear approval.", "Sabe qué tienes, dónde está y en qué condición, y resuelve reparaciones rápido con aprobaciones claras.")}</p></div>
-  <div class="card" style="max-width:760px"><ul>{equip_list}</ul></div>
+  <div class="intro"><div class="eyebrow on-light">{T("Add what you need", "Agrega lo que necesites")}</div><h2 class="disp">{T("Add-ons", "Adicionales")}</h2>
+  <p>{T("Each add-on can be bought on its own or in a bundle. Turning one off hides it and keeps its records, so they're there when you turn it back on.", "Cada adicional se compra solo o en paquete. Al apagarlo se oculta y guarda su información, así que sigue ahí cuando lo vuelvas a activar.")}</p></div>
+  <div class="grid">{mod_cards}</div>
 </section>
 
 <section class="wrap">
@@ -337,42 +368,71 @@ def pricing():
     f = "pricing.html"
     inc = [
         T("Schedule and the Board", "Calendario y el Tablero"),
-        T("Time cards with location, and payroll download", "Tarjetas de tiempo con ubicación y descarga para nómina"),
+        T("Time cards with location stamps, and payroll download", "Tarjetas de tiempo con ubicación y descarga para nómina"),
         T("Time off requests", "Solicitudes de tiempo libre"),
-        T("JHAs, toolbox talks and daily logs", "JHA, charlas de seguridad y bitácoras diarias"),
-        T("Safety manual sign-offs and SDS library", "Firmas del manual de seguridad y biblioteca SDS"),
-        T("Chat, announcements and suggestion box", "Chat, anuncios y buzón de sugerencias"),
-        T("Job photos", "Fotos de trabajo"),
+        T("Chat, announcements with \"Got it\", and suggestion box", "Chat, anuncios con \"Enterado\" y buzón de sugerencias"),
+        T("Leads: capture calls and turn won leads into jobs", "Prospectos: anota llamadas y convierte los ganados en trabajos"),
         T("Roles and permissions", "Roles y permisos"),
+        T("Your name, logo and colors", "Tu nombre, logo y colores"),
         T("English and Spanish", "Inglés y español"),
     ]
+    addons = [
+        T("Leads & CRM", "Prospectos y clientes (CRM)"),
+        T("Job Photos & Files", "Fotos y archivos de trabajo"),
+        T("Safety & Compliance", "Seguridad y cumplimiento"),
+        T("Equipment Management", "Manejo de equipo"),
+        T("Quality Control", "Control de calidad"),
+        T("Advanced Language & Translation", "Idiomas y traducción avanzada"),
+    ]
+    bundles = [
+        (T("Sales", "Ventas"),
+         T("For remodelers, residential contractors and handyman businesses.", "Para remodeladores, contratistas residenciales y negocios de mantenimiento."),
+         [T("Leads & CRM", "Prospectos y clientes (CRM)"), T("Job Photos & Files", "Fotos y archivos de trabajo"),
+          T("Estimates & change orders when they're released, at no extra charge", "Cotizaciones y órdenes de cambio cuando salgan, sin costo extra")]),
+        (T("Field & Safety", "Campo y seguridad"),
+         T("For subcontractors, commercial and government work.", "Para subcontratistas y trabajos comerciales y de gobierno."),
+         [T("Safety & Compliance", "Seguridad y cumplimiento"), T("Equipment Management", "Manejo de equipo"), T("Job Photos & Files", "Fotos y archivos de trabajo")]),
+        (T("Complete", "Completo"),
+         T("For general contractors and growing companies.", "Para contratistas generales y empresas en crecimiento."),
+         [T("Every add-on for sale", "Todos los adicionales a la venta"), T("Advanced Language & Translation included", "Idiomas y traducción avanzada incluidos")]),
+    ]
     inc_li = "".join(f"<li>{x}</li>" for x in inc)
+    add_li = "".join(f"<li>{x}</li>" for x in addons)
+    bundle_cards = "".join(module_card(t, x, b, tag=T("Bundle", "Paquete")) for t, x, b in bundles)
     return head(f, "Pricing · ShopBoard", "Precios · ShopBoard",
-                "ShopBoard starts at $49 a month for crews up to 10 people, with a 30-day free trial.") + header(f) + f'''<main>
+                "ShopBoard's core app starts at $49 a month for crews up to 10 people, with add-ons, bundles and a 30-day free trial.") + header(f) + f'''<main>
 <div class="dark"><div class="wrap page-hero">
   <div class="eyebrow">{T("Pricing", "Precios")}</div>
-  <h1 class="disp">{T('Simple pricing <span class="lime">by crew size.</span>', 'Precios sencillos <span class="lime">según tu cuadrilla.</span>')}</h1>
-  <p class="lead">{T("One price for your whole crew, not per feature. Full plans for bigger crews are announced at launch.", "Un precio para toda tu cuadrilla, no por función. Los planes para cuadrillas más grandes se anuncian al lanzar.")}</p>
+  <h1 class="disp">{T('Pay for your crew size, <span class="lime">add what you need.</span>', 'Paga según tu cuadrilla, <span class="lime">agrega lo que necesites.</span>')}</h1>
+  <p class="lead">{T("Every company gets the core app, priced by crew size. Add single tools or a bundle on top. Full prices for every crew size, add-on and bundle are announced at launch.", "Cada empresa recibe la app básica, con precio según el tamaño de su cuadrilla. Encima agrega herramientas sueltas o un paquete. Los precios completos de cada tamaño, adicional y paquete se anuncian al lanzar.")}</p>
 </div></div>
 
 <section class="wrap" style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start">
   <div class="price-card" style="flex:1 1 380px">
-    <div class="eyebrow on-light">{T("Starting at", "Desde")}</div>
+    <div class="eyebrow on-light">{T("Core app, starting at", "App básica, desde")}</div>
     <div class="price">$49<small>{T("/mo", "/mes")}</small></div>
     <div style="font-size:16px;line-height:1.55;color:#3E423A">{T("For crews up to 10 people. Bigger crews pay by crew size; every active login counts.", "Para cuadrillas de hasta 10 personas. Las más grandes pagan según su tamaño; cuenta cada usuario activo.")}</div>
     <ul class="checks">
-      <li>{T("30-day free trial", "30 días de prueba gratis")}</li>
+      <li>{T("30-day free trial with every add-on. A card is needed to start; the plan you pick begins on day 30 unless you cancel.", "30 días de prueba gratis con todos los adicionales. Se necesita una tarjeta para empezar; el plan que elijas empieza el día 30, a menos que canceles.")}</li>
       <li>{T("Pay yearly and get 2 months free", "Paga por año y llévate 2 meses gratis")}</li>
+      <li>{T("Change your plan anytime; removing something takes effect at the end of the period you paid for", "Cambia tu plan cuando quieras; quitar algo aplica al final del periodo que pagaste")}</li>
       <li>{T("Cancel anytime; your data is kept 90 days so you can download it", "Cancela cuando quieras; guardamos tus datos 90 días para que los descargues")}</li>
     </ul>
     <a class="btn btn-lime" href="index.html#join">{T("Join the waitlist", "Únete a la lista")}</a>
   </div>
   <div class="card" style="flex:1 1 380px">
-    <h3>{T("Every plan includes", "Todos los planes incluyen")}</h3>
+    <h3>{T("The core app includes", "La app básica incluye")}</h3>
     <ul class="checks">{inc_li}</ul>
     <h3 style="margin-top:10px">{T("Add-ons", "Adicionales")}</h3>
-    <p>{T("Some tools are add-ons, like Equipment and repairs. Add-on prices are announced at launch.", "Algunas funciones son adicionales, como Equipo y reparaciones. Sus precios se anuncian al lanzar.")}</p>
+    <ul>{add_li}</ul>
+    <p>{T('Add-on prices scale with crew size. <a href="features.html">See what each one does</a>.', 'Los precios de los adicionales van según el tamaño de la cuadrilla. <a href="features.html">Mira qué hace cada uno</a>.')}</p>
   </div>
+</section>
+
+<section class="wrap">
+  <div class="intro"><div class="eyebrow on-light">{T("Save with a bundle", "Ahorra con un paquete")}</div><h2 class="disp">{T("Bundles", "Paquetes")}</h2>
+  <p>{T("A bundle costs less than buying its add-ons one by one. Already have one of them? We show what you'd save and any credit before you switch, and nothing changes until you confirm.", "Un paquete cuesta menos que comprar sus adicionales uno por uno. ¿Ya tienes alguno? Te mostramos cuánto ahorras y cualquier crédito antes de cambiar, y nada cambia hasta que confirmes.")}</p></div>
+  <div class="grid">{bundle_cards}</div>
 </section>
 </main>
 ''' + footer()
@@ -385,27 +445,36 @@ def faq():
         (T("When can I start using it?", "¿Cuándo puedo empezar a usarla?"),
          T("We're bringing contractors on in small groups. Join the waitlist and we'll contact you as spots open.",
            "Estamos sumando contratistas en grupos pequeños. Únete a la lista y te contactamos cuando haya lugar.")),
+        (T("How do I sign in?", "¿Cómo inicio sesión?"),
+         T(f'If your company is already on ShopBoard, sign in at <a href="{APP}">app.shopboardhq.com</a> with the email your company invited. Add it to your home screen from there.',
+           f'Si tu empresa ya usa ShopBoard, inicia sesión en <a href="{APP}">app.shopboardhq.com</a> con el correo con que te invitó tu empresa. Desde ahí agrégala a tu pantalla de inicio.')),
         (T("How much does it cost?", "¿Cuánto cuesta?"),
-         T('Plans start at $49 a month for crews up to 10 people. Bigger crews are priced by size, and every active login counts. See <a href="pricing.html">Pricing</a>.',
-           'Los planes empiezan en $49 al mes para cuadrillas de hasta 10 personas. Las más grandes se cobran según su tamaño, y cuenta cada usuario activo. Ver <a href="pricing.html">Precios</a>.')),
+         T('The core app starts at $49 a month for crews up to 10 people. Bigger crews are priced by size, and every active login counts. Add-ons and bundles go on top. See <a href="pricing.html">Pricing</a>.',
+           'La app básica empieza en $49 al mes para cuadrillas de hasta 10 personas. Las más grandes se cobran según su tamaño, y cuenta cada usuario activo. Los adicionales y paquetes van aparte. Ver <a href="pricing.html">Precios</a>.')),
+        (T("What's in the core and what's an add-on?", "¿Qué es básico y qué es adicional?"),
+         T('The core has the schedule and Board, time cards, time off, chat and announcements, leads, roles and permissions, in English and Spanish. Add-ons are Leads & CRM, Job Photos & Files, Safety & Compliance, Equipment, Quality Control and Advanced Language & Translation. See <a href="features.html">Features</a>.',
+           'Lo básico trae el calendario y el Tablero, tarjetas de tiempo, tiempo libre, chat y anuncios, prospectos, roles y permisos, en inglés y español. Los adicionales son Prospectos y clientes (CRM), Fotos y archivos, Seguridad y cumplimiento, Equipo, Control de calidad, e Idiomas y traducción avanzada. Ver <a href="features.html">Funciones</a>.')),
         (T("Is there a free trial?", "¿Hay prueba gratis?"),
-         T("Yes, 30 days. You add a card when you sign up, and the plan starts on day 30 unless you cancel.",
-           "Sí, 30 días. Agregas una tarjeta al registrarte y el plan empieza el día 30, a menos que canceles.")),
+         T("Yes, 30 days, with every add-on included so you can try them all. You add a card when you sign up, and the plan you pick starts on day 30 unless you cancel.",
+           "Sí, 30 días, con todos los adicionales incluidos para que los pruebes. Agregas una tarjeta al registrarte y el plan que elijas empieza el día 30, a menos que canceles.")),
         (T("Do my guys need to download anything?", "¿Mi gente tiene que descargar algo?"),
          T("No app store needed. ShopBoard runs in any phone's browser and can be added to the home screen like an app. App store versions are planned.",
            "No necesitan tienda de apps. ShopBoard funciona en el navegador de cualquier teléfono y se agrega a la pantalla de inicio como una app. Hay versiones para tiendas de apps en el plan.")),
         (T("Does it work in Spanish?", "¿Funciona en español?"),
-         T("Yes. Each person picks English or Spanish, and the whole app switches, alerts included.",
-           "Sí. Cada persona elige inglés o español y toda la app cambia, avisos incluidos.")),
+         T("Yes. Each person picks English or Spanish, and the whole app switches, alerts included. With the Advanced Language & Translation add-on, chat messages and job notes are translated too.",
+           "Sí. Cada persona elige inglés o español y toda la app cambia, avisos incluidos. Con el adicional de Idiomas y traducción avanzada, también se traducen los mensajes del chat y las notas de trabajo.")),
         (T("Can my crew see what I charge?", "¿Mi cuadrilla puede ver lo que cobro?"),
-         T("Techs never see prices, contract amounts or client contacts. Foremen and office staff can see job money, and you can add or remove that for any person.",
-           "Los técnicos nunca ven precios, montos de contrato ni contactos de clientes. Mayordomos y oficina sí ven el dinero del trabajo, y puedes darlo o quitarlo a cualquier persona.")),
+         T("Techs never see prices, contract amounts or client contacts. You decide who else sees job money, person by person.",
+           "Los técnicos nunca ven precios, montos de contrato ni contactos de clientes. Tú decides quién más ve el dinero del trabajo, persona por persona.")),
+        (T("Does it track my crew's location?", "¿Rastrea la ubicación de mi cuadrilla?"),
+         T("Only at clock-in and clock-out, with the job and the time. There's no tracking in between.",
+           "Solo al marcar entrada y salida, con el trabajo y la hora. No hay rastreo entre medio.")),
         (T("Do I have to use every feature?", "¿Tengo que usar todas las funciones?"),
-         T("No. Turn on only what you use. Switching something off hides it and keeps its records.",
-           "No. Activa solo lo que usas. Apagar algo lo oculta y guarda su información.")),
-        (T("Does it work with QuickBooks?", "¿Funciona con QuickBooks?"),
-         T("It's coming. Estimates, deposit links, job hours and purchases going to QuickBooks are on the roadmap. Payroll can use the weekly time download today.",
-           "Viene en camino. Cotizaciones, enlaces de anticipo, horas por trabajo y compras hacia QuickBooks están en el plan. Para la nómina ya puedes descargar las horas de la semana.")),
+         T("No. Buy only the add-ons you need, and switch off anything you don't use. Switching something off hides it and keeps its records.",
+           "No. Compra solo los adicionales que necesites y apaga lo que no uses. Apagar algo lo oculta y guarda su información.")),
+        (T("Does it work with my payroll or accounting?", "¿Funciona con mi nómina o contabilidad?"),
+         T("You can download each week's approved hours as a spreadsheet for your payroll service today.",
+           "Hoy puedes descargar las horas aprobadas de cada semana en una hoja de cálculo para tu servicio de nómina.")),
         (T("What happens to my data if I cancel?", "¿Qué pasa con mis datos si cancelo?"),
          T("Your company's data is yours. After you cancel, it's kept for 90 days so you can download it, then deleted.",
            "Los datos de tu empresa son tuyos. Después de cancelar, los guardamos 90 días para que los descargues y luego se borran.")),
@@ -415,7 +484,7 @@ def faq():
     ]
     items = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in qs)
     return head(f, "FAQ · ShopBoard", "Preguntas · ShopBoard",
-                "Answers about ShopBoard: pricing, the free trial, Spanish, phones, QuickBooks and your data.") + header(f) + f'''<main>
+                "Answers about ShopBoard: signing in, pricing, add-ons, the free trial, Spanish, phones and your data.") + header(f) + f'''<main>
 <div class="dark"><div class="wrap page-hero">
   <div class="eyebrow">{T("FAQ", "Preguntas")}</div>
   <h1 class="disp">{T("Questions", "Preguntas frecuentes")}</h1>

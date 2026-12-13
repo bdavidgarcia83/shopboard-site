@@ -139,3 +139,8 @@ details p{margin:0 0 18px;font-size:16px;line-height:1.6;color:var(--body)}
   .tile{padding:14px}
 }
 .card ul.checks{padding:0}
+.nav a.signin{border:2px solid #4A5056;border-radius:10px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center}
+.nav a.signin:hover{border-color:var(--lime)}
+.tag.addon{background:var(--lime);color:var(--ink)}
+.hero-signin{margin:14px 0 0;font-size:15px;color:var(--on-dark-muted)}
+.hero-signin a{color:var(--lime);font-weight:700}
