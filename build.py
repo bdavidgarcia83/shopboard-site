@@ -391,7 +391,7 @@ def pricing():
           T("Estimates & change orders when they're released, at no extra charge", "Cotizaciones y órdenes de cambio cuando salgan, sin costo extra")]),
         (T("Field & Safety", "Campo y seguridad"),
          T("For subcontractors, commercial and government work.", "Para subcontratistas y trabajos comerciales y de gobierno."),
-         [T("Safety & Compliance", "Seguridad y cumplimiento"), T("Equipment Management", "Manejo de equipo"), T("Job Photos & Files", "Fotos y archivos de trabajo")]),
+         [T("Safety & Compliance", "Seguridad y cumplimiento"), T("Equipment Management", "Manejo de equipo"), T("Quality Control", "Control de calidad"), T("Job Photos & Files", "Fotos y archivos de trabajo")]),
         (T("Complete", "Completo"),
          T("For general contractors and growing companies.", "Para contratistas generales y empresas en crecimiento."),
          [T("Every add-on for sale", "Todos los adicionales a la venta"), T("Advanced Language & Translation included", "Idiomas y traducción avanzada incluidos")]),
