@@ -9,6 +9,7 @@ Prices and module contents must match ShopBoard's catalog (app spec 24, database
 """
 import html
 import json
+import hashlib
 import os
 
 CONTACT = "hello@shopboardhq.com"   # change here once the real address is set up
@@ -16,6 +17,12 @@ APP = "https://app.shopboardhq.com/"   # the ShopBoard app (its first page is th
 SITE = "https://shopboardhq.com/"
 YEAR = "2026"
 UPDATED = "2026-12-15"   # sitemap lastmod
+
+
+def ver(path):
+    """Short fingerprint of a file, so browsers fetch the new copy whenever it changes."""
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:10]
 
 S = ("M260,10 L798,10 L685,112 L300,112 L247,160 L268,176 L658,176 L775,282 L775,323 L623,453 "
      "L8,453 L152,340 L565,340 L602,307 L567,275 L186,275 L90,198 L90,148 Z")
@@ -103,7 +110,7 @@ def head(file, title_en, title_es, desc_en, desc_es=None, ld=None):
 <meta name="theme-color" content="#2B2F33">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={ver('assets/site.css')}">
 {jsonld({"@context": "https://schema.org", "@graph": graph})}</head>
 <body>
 <a class="skip" href="#main">{T("Skip to content", "Ir al contenido")}</a>
@@ -142,7 +149,7 @@ def footer():
   </nav>
   <div class="fine">© {YEAR} ShopBoard · shopboardhq.com</div>
 </div></footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v={ver('assets/site.js')}"></script>
 </body>
 </html>
 '''
