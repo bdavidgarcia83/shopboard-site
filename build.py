@@ -787,7 +787,7 @@ def faq():
 # ---------------------------------------------------------------- PRIVACY
 def privacy():
     f = "privacy.html"
-    en = f'''<p><b>Effective December 10, 2026.</b> This policy covers shopboardhq.com and the ShopBoard waitlist. ShopBoard is run by Inspire Construction Services and Development, LLC, in Sierra Vista, Arizona ("we").</p>
+    en = f'''<p><b>Effective December 10, 2026.</b> This policy covers shopboardhq.com and the ShopBoard waitlist. ShopBoard is a product of Inspire Construction Services and Development, LLC, in Sierra Vista, Arizona ("we").</p>
 <h2>What we collect</h2>
 <ul><li><b>What you type in the waitlist form:</b> your name, email, company, crew size and trade.</li>
 <li><b>Your language choice</b> (English or Spanish), saved only in your own browser.</li>
@@ -810,7 +810,7 @@ def privacy():
 <p>If we change this policy, we'll update this page and its date. The ShopBoard app will have its own terms and privacy policy when sign-ups open.</p>
 <h2>Contact</h2>
 <p><a href="mailto:{CONTACT}">{CONTACT}</a></p>'''
-    es = f'''<p><b>Vigente desde el 10 de diciembre de 2026.</b> Esta política cubre shopboardhq.com y la lista de espera de ShopBoard. ShopBoard es operado por Inspire Construction Services and Development, LLC, en Sierra Vista, Arizona ("nosotros").</p>
+    es = f'''<p><b>Vigente desde el 10 de diciembre de 2026.</b> Esta política cubre shopboardhq.com y la lista de espera de ShopBoard. ShopBoard es un producto de Inspire Construction Services and Development, LLC, en Sierra Vista, Arizona ("nosotros").</p>
 <h2>Qué recopilamos</h2>
 <ul><li><b>Lo que escribes en el formulario:</b> tu nombre, correo, empresa, tamaño de cuadrilla y oficio.</li>
 <li><b>Tu idioma</b> (inglés o español), guardado solo en tu navegador.</li>
