@@ -192,22 +192,28 @@ def cta_band(title_en, title_es):
 SHOTS = [
     ("board", T("Project Board", "Tablero de proyectos"),
      T("See every job and every crew on one board, and move people where they're needed.",
-       "Ve cada trabajo y cada cuadrilla en un solo tablero, y mueve a la gente a donde se necesita.")),
+       "Ve cada trabajo y cada cuadrilla en un solo tablero, y mueve a la gente a donde se necesita."),
+     "ShopBoard crew board: a week of jobs with the crew assigned to each day"),
     ("schedule", T("Crew scheduling", "Calendario de cuadrillas"),
-     T("Plan job days and phases, assign the crew, and everyone is alerted when their day changes.",
-       "Planea días y fases de cada trabajo, asigna la cuadrilla y todos reciben un aviso cuando cambia su día.")),
+     T("Each job day with its crew, address, client contacts, job chat and sign-offs in one place.",
+       "Cada día de trabajo con su cuadrilla, dirección, contactos del cliente, chat y firmas en un solo lugar."),
+     "ShopBoard schedule: today's job with time, address, crew and job chat"),
     ("timecard", T("Time cards", "Tarjetas de tiempo"),
-     T("Crews clock in on their phones; foremen check, the office approves, payroll gets a clean export.",
-       "La cuadrilla marca en su teléfono; el mayordomo revisa, la oficina aprueba y nómina recibe un archivo limpio.")),
+     T("Hours by person and job with clock-in distance from the site. Foremen check, the office approves, payroll downloads a CSV.",
+       "Horas por persona y trabajo con la distancia al marcar. El mayordomo revisa, la oficina aprueba y nómina descarga un CSV."),
+     "ShopBoard time review: approved daily hours with clock-in and clock-out distance from the job and overtime"),
     ("chat", T("Crew communication", "Comunicación con la cuadrilla"),
-     T("Company and job chats, plus announcements that show who has read them.",
-       "Chats de la empresa y de cada trabajo, y anuncios que muestran quién los leyó.")),
-    ("safety", T("Safety management", "Seguridad"),
-     T("Toolbox talks, JHAs and daily logs signed on the phone, with an SDS library a QR code away.",
-       "Charlas de seguridad, JHA y bitácoras firmadas en el teléfono, con la biblioteca SDS a un código QR.")),
+     T("A chat for every job keeps the crew and the office on the same page. With Auto-translate, messages show in each person's language.",
+       "Un chat por trabajo mantiene a la cuadrilla y la oficina al tanto. Con Traducción automática, cada quien lee en su idioma."),
+     "ShopBoard job chat: crew messages on a job, one translated automatically"),
+    ("safety", T("Safety sign-offs", "Firmas de seguridad"),
+     T("Toolbox talks, JHAs and daily logs tracked by job and signed on the phone (Safety & Compliance module).",
+       "Charlas de seguridad, JHA y bitácoras por trabajo, firmadas en el teléfono (módulo de Seguridad y cumplimiento)."),
+     "ShopBoard sign-offs: daily logs, JHAs and toolbox talks due on jobs"),
     ("home", T("Built for the phone", "Hecha para el teléfono"),
-     T("Each person's day, jobs and sign-offs on the phone they already carry.",
-       "El día, los trabajos y las firmas de cada persona en el teléfono que ya traen.")),
+     T("Today's job, address, crew and sign-offs on the phone the crew already carries.",
+       "El trabajo de hoy, la dirección, la cuadrilla y las firmas en el teléfono que ya trae la cuadrilla."),
+     "ShopBoard on a phone: today's job with crew, directions and job chat"),
 ]
 
 
@@ -231,20 +237,20 @@ def img_size(path):
 
 def shots_section():
     items = []
-    for key, title, cap in SHOTS:
+    for key, title, cap, alt in SHOTS:
         p = shot_files(key)
         if not p:
             continue
         w, h = img_size(p)
-        phone = " shot-phone" if h > w else ""
-        alt_en = html.escape(f"ShopBoard app screenshot: {key}")
+        phone = " shot-phone" if key == "home" else ""
+        alt_en = html.escape(alt)
         items.append(f'''<figure class="shot{phone}"><div class="frame"><img src="{p}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{alt_en}"></div>
   <figcaption><b>{title}</b><span>{cap}</span></figcaption></figure>''')
     if not items:
         return ""
     return f'''<section class="wrap" id="screens">
   <div class="intro"><div class="eyebrow on-light">{T("The real app", "La app real")}</div><h2 class="disp">{T("See ShopBoard at work.", "Mira ShopBoard en acción.")}</h2>
-  <p>{T("These are actual ShopBoard screens, shown with a sample company.", "Estas son pantallas reales de ShopBoard, con una empresa de ejemplo.")}</p></div>
+  <p>{T("These are actual ShopBoard screens, shown with a made-up sample company. Some screens use optional modules.", "Estas son pantallas reales de ShopBoard, con una empresa de ejemplo inventada. Algunas pantallas usan módulos opcionales.")}</p></div>
   <div class="shots">{"".join(items)}</div>
 </section>
 '''
@@ -264,7 +270,7 @@ def hero_visual():
     if not p:
         return PHONE
     w, h = img_size(p)
-    return f'<div class="hero-shot"><div class="frame"><img src="{p}" width="{w}" height="{h}" fetchpriority="high" alt="ShopBoard app showing the crew board for a sample company"></div></div>'
+    return f'<div class="hero-shot"><div class="frame"><img src="{p}" width="{w}" height="{h}" fetchpriority="high" alt="ShopBoard crew board for a sample company: a week of jobs with the crew assigned to each day"></div></div>'
 
 
 SOFTWARE = {
