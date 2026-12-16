@@ -110,6 +110,14 @@ details p{margin:0 0 18px;font-size:16px;line-height:1.6;color:var(--body)}
 .legal h2{font-size:22px;margin:32px 0 8px}
 .legal p,.legal li{font-size:16px;line-height:1.65;color:var(--body)}
 .legal ul{padding-left:22px}
+.legal h3{font-size:18px;margin:24px 0 6px}
+.legal .table-wrap{overflow-x:auto;margin:12px 0}
+.legal table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+.legal th,.legal td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top;color:var(--body)}
+.legal th{background:#fff;font-weight:700}
+.legal-old{background:#FFF7D6;border:1px solid #E8D88A;border-radius:10px;padding:10px 14px}
+.legal-past{margin-top:32px;font-size:14px}
+@media print{.site-head,.site-foot,.skip{display:none}.dark{background:none!important;color:#000}.legal p,.legal li,.legal td,.legal th{color:#000}}
 
 /* Footer */
 .site-foot{margin-top:72px}

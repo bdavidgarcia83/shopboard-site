@@ -2,7 +2,8 @@
 """Builds the shopboardhq.com pages (English + Spanish in each page).
 
 Edit the text here, then run:  python3 build.py
-It rewrites index.html, features.html, pricing.html, faq.html, privacy.html and sitemap.xml.
+It rewrites index.html, features.html, pricing.html, faq.html, terms.html, privacy.html (and older versions of
+those two, see LEGAL_VERSIONS) and sitemap.xml.
 
 Prices and module contents must match ShopBoard's catalog (app spec 24, database tables
 `prices`, `offers`, `offer_products`). Change them here only after they change there.
@@ -143,6 +144,7 @@ def footer():
     <a href="features.html">{T("Features", "Funciones")}</a>
     <a href="pricing.html">{T("Pricing", "Precios")}</a>
     <a href="faq.html">{T("FAQ", "Preguntas")}</a>
+    <a href="terms.html">{T("Terms", "Términos")}</a>
     <a href="privacy.html">{T("Privacy", "Privacidad")}</a>
     <a href="{APP}">{T("Sign in", "Iniciar sesión")}</a>
     <a href="mailto:{CONTACT}">{CONTACT}</a>
@@ -784,63 +786,113 @@ def faq():
 ''' + footer()
 
 
-# ---------------------------------------------------------------- PRIVACY
-def privacy():
-    f = "privacy.html"
-    en = f'''<p><b>Effective December 10, 2026.</b> This policy covers shopboardhq.com and the ShopBoard waitlist. ShopBoard is a product of Inspire Construction Services and Development, LLC, in Sierra Vista, Arizona ("we").</p>
-<h2>What we collect</h2>
-<ul><li><b>What you type in the waitlist form:</b> your name, email, company, crew size and trade.</li>
-<li><b>Your language choice</b> (English or Spanish), saved only in your own browser.</li>
-<li><b>Basic server logs</b> kept by our web host, such as IP address, browser type and pages visited, used to keep the site running and secure.</li></ul>
-<p>We don't use advertising trackers or sell your information.</p>
-<h2>How we use it</h2>
-<ul><li>To contact you about ShopBoard, such as when a spot opens for your crew.</li>
-<li>To understand which kinds of contractors are interested.</li></ul>
-<h2>Who handles it for us</h2>
-<ul><li><b>Supabase</b> stores the waitlist in the United States.</li>
-<li><b>Hostinger</b> hosts this website.</li></ul>
-<p>They handle your information only to provide their service to us. We don't share it with anyone else unless the law requires it.</p>
-<h2>How long we keep it</h2>
-<p>Until you ask us to remove it, or until we no longer need it to contact you about ShopBoard.</p>
-<h2>Your choices</h2>
-<p>Email <a href="mailto:{CONTACT}">{CONTACT}</a> to see, correct or delete your information, or to stop hearing from us. We'll answer within 30 days.</p>
-<h2>Children</h2>
-<p>This site is for businesses and isn't meant for anyone under 16.</p>
-<h2>Changes</h2>
-<p>If we change this policy, we'll update this page and its date. The ShopBoard app will have its own terms and privacy policy when sign-ups open.</p>
-<h2>Contact</h2>
-<p><a href="mailto:{CONTACT}">{CONTACT}</a></p>'''
-    es = f'''<p><b>Vigente desde el 10 de diciembre de 2026.</b> Esta política cubre shopboardhq.com y la lista de espera de ShopBoard. ShopBoard es un producto de Inspire Construction Services and Development, LLC, en Sierra Vista, Arizona ("nosotros").</p>
-<h2>Qué recopilamos</h2>
-<ul><li><b>Lo que escribes en el formulario:</b> tu nombre, correo, empresa, tamaño de cuadrilla y oficio.</li>
-<li><b>Tu idioma</b> (inglés o español), guardado solo en tu navegador.</li>
-<li><b>Registros básicos del servidor</b> de nuestro proveedor de hospedaje, como dirección IP, tipo de navegador y páginas visitadas, para mantener el sitio funcionando y seguro.</li></ul>
-<p>No usamos rastreadores de publicidad ni vendemos tu información.</p>
-<h2>Cómo la usamos</h2>
-<ul><li>Para contactarte sobre ShopBoard, por ejemplo cuando haya lugar para tu cuadrilla.</li>
-<li>Para entender qué tipo de contratistas están interesados.</li></ul>
-<h2>Quién la maneja por nosotros</h2>
-<ul><li><b>Supabase</b> guarda la lista de espera en Estados Unidos.</li>
-<li><b>Hostinger</b> hospeda este sitio.</li></ul>
-<p>Solo manejan tu información para darnos su servicio. No la compartimos con nadie más, salvo que la ley lo exija.</p>
-<h2>Cuánto tiempo la guardamos</h2>
-<p>Hasta que nos pidas borrarla, o hasta que ya no la necesitemos para contactarte sobre ShopBoard.</p>
-<h2>Tus opciones</h2>
-<p>Escribe a <a href="mailto:{CONTACT}">{CONTACT}</a> para ver, corregir o borrar tu información, o para dejar de recibir mensajes. Respondemos en 30 días.</p>
-<h2>Menores</h2>
-<p>Este sitio es para negocios y no está dirigido a menores de 16 años.</p>
-<h2>Cambios</h2>
-<p>Si cambiamos esta política, actualizaremos esta página y su fecha. La app de ShopBoard tendrá sus propios términos y política de privacidad cuando se abran los registros.</p>
-<h2>Contacto</h2>
-<p><a href="mailto:{CONTACT}">{CONTACT}</a></p>'''
-    return head(f, "Privacy · ShopBoard", "Privacidad · ShopBoard", "How shopboardhq.com and the ShopBoard waitlist handle your information.") + header(f) + f'''<main id="main">
+# ---------------------------------------------------------------- TERMS AND PRIVACY (app spec 25)
+# The texts live in legal/<page>-<version>.<lang>.md, copied from the app repo's docs/legal (approved by Ben).
+# Each version: (version, date published). The newest is terms.html / privacy.html; older ones stay readable at
+# terms-<version>.html / privacy-<version>.html, so every customer can see what they agreed to. To publish a new
+# version: add its four files and a line here, run build.py, publish the site, then set terms_version in the app.
+LEGAL_VERSIONS = [("2027-01", "2026-12-16")]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def long_date(ymd, lang):
+    y, m, d = (int(x) for x in ymd.split("-"))
+    return f"{MONTHS_EN[m - 1]} {d}, {y}" if lang == "en" else f"{d} de {MONTHS_ES[m - 1]} de {y}"
+
+
+def md_inline(text):
+    import re
+    t = html.escape(text, quote=False)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
+    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<i>\1</i>", t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    t = re.sub(r"([\w.+-]+@shopboardhq\.com)", r'<a href="mailto:\1">\1</a>', t) if "mailto:" not in t else t
+    return t
+
+
+def md_page(path, published, lang):
+    """The approved text as HTML: no title line, no italic notes at the top, no ⚖️ marks, the real date."""
+    with open(path, encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    while lines and (lines[0].startswith("# ") or lines[0].strip() == "" or
+                     (lines[0].startswith("*") and not lines[0].startswith("**"))):
+        lines.pop(0)
+    when = long_date(published, lang)
+    out, para, items, table = [], [], [], []
+
+    def flush():
+        if para:
+            out.append(f"<p>{md_inline(' '.join(para))}</p>"); para.clear()
+        if items:
+            out.append("<ul>" + "".join(f"<li>{md_inline(i)}</li>" for i in items) + "</ul>"); items.clear()
+        if table:
+            rows = [[c.strip() for c in r.strip().strip("|").split("|")] for r in table if not set(r.replace("|", "").strip()) <= set("-: ")]
+            head_row, body = rows[0], rows[1:]
+            out.append('<div class="table-wrap"><table><thead><tr>' + "".join(f"<th>{md_inline(c)}</th>" for c in head_row)
+                       + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{md_inline(c)}</td>" for c in r) + "</tr>" for r in body)
+                       + "</tbody></table></div>"); table.clear()
+
+    for raw in lines:
+        line = raw.replace(" ⚖️", "").replace("⚖️", "").replace("[date published]", when).replace("[fecha de publicación]", when).rstrip()
+        if not line.strip():
+            flush(); continue
+        if line.startswith("|"):
+            if para or items: flush()
+            table.append(line); continue
+        if table: flush()
+        if line.startswith("### "):
+            flush(); out.append(f"<h3>{md_inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            flush(); out.append(f"<h2>{md_inline(line[3:])}</h2>")
+        elif line.startswith("- "):
+            if para: flush()
+            items.append(line[2:])
+        elif line.startswith("  ") and items:
+            items[-1] += " " + line.strip()
+        else:
+            if items: flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
+
+
+def legal_page(kind, version, published, file, older=None):
+    names = {"terms": ("Terms of Service", "Términos de servicio"), "privacy": ("Privacy Policy", "Política de privacidad")}
+    en_name, es_name = names[kind]
+    en = md_page(f"legal/{kind}-{version}.en.md", published, "en")
+    es = md_page(f"legal/{kind}-{version}.es.md", published, "es")
+    note = ""
+    if older:
+        note = '<p class="legal-old">' + T(f'This is version {version}, kept for the record. <a href="{kind}.html">See the current {en_name}</a>.',
+                                           f'Esta es la versión {version}, guardada como registro. <a href="{kind}.html">Ver los {es_name} vigentes</a>.' if kind == "terms"
+                                           else f'Esta es la versión {version}, guardada como registro. <a href="{kind}.html">Ver la {es_name} vigente</a>.') + '</p>'
+    past = [v for v, _ in LEGAL_VERSIONS[:-1]]
+    others = ""
+    if not older and past:
+        others = '<p class="legal-past">' + T("Earlier versions: ", "Versiones anteriores: ") + ", ".join(f'<a href="{kind}-{v}.html">{v}</a>' for v in reversed(past)) + "</p>"
+    desc = ("The Terms of Service for ShopBoard, including the subscription terms." if kind == "terms"
+            else "How ShopBoard, shopboardhq.com and the waitlist handle information.")
+    return head(file, f"{en_name} · ShopBoard", f"{es_name} · ShopBoard", desc) + header(file) + f'''<main id="main">
 <div class="dark"><div class="wrap page-hero">
-  <div class="eyebrow">{T("Privacy", "Privacidad")}</div>
-  <h1 class="disp">{T("Privacy policy", "Política de privacidad")}</h1>
+  <div class="eyebrow">{T("Legal", "Legal")}</div>
+  <h1 class="disp">{T(en_name, es_name)}</h1>
 </div></div>
-<div class="wrap legal"><div class="l-en">{en}</div><div class="l-es" lang="es">{es}</div></div>
+<div class="wrap legal">{note}<div class="l-en">{en}</div><div class="l-es" lang="es">{es}</div>{others}</div>
 </main>
 ''' + footer()
+
+
+def legal_pages():
+    """file name -> builder, for the newest version and every older one."""
+    pages = {}
+    *older, (cur, cur_date) = LEGAL_VERSIONS
+    for kind in ("terms", "privacy"):
+        pages[f"{kind}.html"] = (lambda k=kind: legal_page(k, cur, cur_date, f"{k}.html"))
+        for v, d in older:
+            pages[f"{kind}-{v}.html"] = (lambda k=kind, v=v, d=d: legal_page(k, v, d, f"{k}-{v}.html", older=True))
+    return pages
 
 
 def sitemap(pages):
@@ -849,7 +901,7 @@ def sitemap(pages):
 
 
 if __name__ == "__main__":
-    pages = {"index.html": home, "features.html": features, "pricing.html": pricing, "faq.html": faq, "privacy.html": privacy}
+    pages = {"index.html": home, "features.html": features, "pricing.html": pricing, "faq.html": faq, **legal_pages()}
     for name, fn in pages.items():
         with open(name, "w", encoding="utf-8") as fh:
             fh.write(fn())
