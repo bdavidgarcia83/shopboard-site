@@ -791,7 +791,7 @@ def faq():
 # Each version: (version, date published). The newest is terms.html / privacy.html; older ones stay readable at
 # terms-<version>.html / privacy-<version>.html, so every customer can see what they agreed to. To publish a new
 # version: add its four files and a line here, run build.py, publish the site, then set terms_version in the app.
-LEGAL_VERSIONS = [("2027-01", "2026-12-16")]
+LEGAL_VERSIONS = [("2027-01", "2026-12-17")]
 MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 
